@@ -1,0 +1,23 @@
+[
+  {
+    "id": "SEC-FINDING-001",
+    "title": "Client IP spoofing via unvalidated X-Real-IP / X-Forwarded-For headers",
+    "severity": "medium",
+    "component": "backend/app/shared/rate_limit_service.py",
+    "location": "backend/app/shared/rate_limit_service.py:32-38",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#ClientIdentification",
+    "description": "_client_ip() trusts raw incoming X-Real-IP and X-Forwarded-For headers without verifying whether the immediate upstream proxy is trusted. An attacker could spoof IP headers to distribute brute-force attempts across arbitrary IPs, partially evading the per-IP lockouts (though per-account lockout remains enforced).",
+    "recommendation": "Configure TrustedProxy middleware or verify remote client address against an explicit CIDR allowlist of trusted reverse proxies before accepting forward headers."
+  },
+  {
+    "id": "SEC-FINDING-002",
+    "title": "JWT revocation / session invalidation gap prior to token expiration",
+    "severity": "low",
+    "component": "backend/app/core/auth.py",
+    "location": "backend/app/core/auth.py:79-84",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#SessionManagement",
+    "description": "Tokens are stateless HMAC-SHA256 JWTs valid for 8 hours (JWT_TTL_SECONDS). If an account is compromised or role changed mid-session, active JWTs remain valid until natural expiration unless the account is disabled in the database (which get_current_user actively verifies on each request).",
+    "recommendation": "Maintain a short token TTL (e.g. 15-30 minutes) with sliding refresh, or maintain a token blacklist/revocation table in MySQL."
+  }
+]
+

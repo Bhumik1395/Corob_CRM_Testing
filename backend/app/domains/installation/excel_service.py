@@ -29,8 +29,6 @@ def _scan(contents: bytes) -> list[tuple[str, int, list]]:
 
 
 def find_installation_sheet(contents: bytes):
-    """(sheet name, header row index) of the first sheet that has the required
-    installation columns, or None."""
     for sheet, idx, row in _scan(contents):
         mapping = map_headers(row)
         if all(f in mapping for f in REQUIRED_FIELDS):
@@ -39,7 +37,6 @@ def find_installation_sheet(contents: bytes):
 
 
 def describe_sheets(contents: bytes) -> str:
-    """Short 'Sheet X: header, header...' text to show in 'unrecognized' errors."""
     try:
         parts = []
         for sheet, idx, row in _scan(contents):
@@ -91,7 +88,7 @@ def process_installation_dataframe(df: pd.DataFrame) -> pd.DataFrame:
         if c == "install_date":
             continue
         out[c] = out[c].fillna("").astype(str).str.strip().replace({"nan": "", "None": "", "NaT": ""})
-    for c in _ID_COLS:  # Excel numbers arrive as "123.0"
+    for c in _ID_COLS:
         out[c] = out[c].str.replace(r"^(\d+)\.0$", r"\1", regex=True)
 
     out["loc_up_rem"] = out["loc_up_rem"].map(_loc)

@@ -55,5 +55,4 @@ def login(body: LoginRequest, request: Request, response: Response):
 
 @router.post("/api/auth/refresh")
 def refresh(user: CurrentUser = Depends(get_current_user)):
-    """'Stay signed in'. get_current_user already rejects expired tokens and deactivated users."""
     return {"access_token": reissue_token(user)}

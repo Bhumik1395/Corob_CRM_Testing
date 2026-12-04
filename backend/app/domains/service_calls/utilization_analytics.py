@@ -6,7 +6,6 @@ UNASSIGNED = "Unassigned"
 
 
 def _most_common(s: pd.Series, default: str) -> str:
-    """Most frequent non-blank value (an engineer's supervisor can vary by call)."""
     vals = s.dropna()
     vals = vals[vals.astype(str).str.strip() != ""]
     if vals.empty:
@@ -15,8 +14,6 @@ def _most_common(s: pd.Series, default: str) -> str:
 
 
 def _daily_quota(d: pd.DataFrame) -> pd.DataFrame:
-    """One source, all engineers: (eng_code, call_day, quota_met) where quota_met
-    means THIS source alone had 2+ local or 1+ upcountry/remote jobs that day."""
     d = d.dropna(subset=["call_date"]).copy()
     d["eng_code"] = d["eng_code"].fillna("").astype(str).str.strip()
     d = d[d["eng_code"] != ""]
@@ -40,11 +37,9 @@ def compute_utilization(
     customer: str = None,
     year: int | None = None,
     month: int | None = None,
-    pm_df: pd.DataFrame | None = None,            # closed (PM Done) rows only
-    installation_df: pd.DataFrame | None = None,  # output of prepare_installation()
+    pm_df: pd.DataFrame | None = None,
+    installation_df: pd.DataFrame | None = None,
 ) -> dict:
-    """Same rule as the engineer panel: each source is checked against the quota
-    on its own, and a day counts if ANY source met it."""
     svc = df.copy()
     if customer:
         svc = svc[svc["customer"] == customer]
@@ -89,16 +84,14 @@ def compute_utilization(
         days_quota_met=("quota_met", "sum"),
     ).reset_index()
 
-    # Service-only stats (calls and under-norm only exist for service calls)
     svc_scoped = scoped[0][0]
     call_counts = svc_scoped.groupby("eng_code").size()
     eng_summary["total_calls"] = eng_summary["eng_code"].map(call_counts).fillna(0).astype(int)
 
     un = svc_scoped.groupby("eng_code")["under_norm"].agg(["sum", "count"])
     un_pct = (un["sum"] / un["count"] * 100).round(1)
-    eng_summary["under_norm_pct"] = eng_summary["eng_code"].map(un_pct)  # NaN = no service calls
+    eng_summary["under_norm_pct"] = eng_summary["eng_code"].map(un_pct)
 
-    # Name + supervisor from whichever source has them
     ident = pd.concat(
         [
             pd.DataFrame({
@@ -127,7 +120,7 @@ def compute_utilization(
     supervisor_summary = eng_summary.groupby("supervisor").agg(
         num_engineers=("eng_code", "nunique"),
         avg_utilization_pct=("utilization_pct", "mean"),
-        avg_under_norm_pct=("under_norm_pct", "mean"),  # skips engineers with no service calls
+        avg_under_norm_pct=("under_norm_pct", "mean"),
         total_calls=("total_calls", "sum"),
     ).reset_index()
     supervisor_summary["avg_utilization_pct"] = supervisor_summary["avg_utilization_pct"].round(1)

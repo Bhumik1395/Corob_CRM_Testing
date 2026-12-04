@@ -1,11 +1,7 @@
-"""Login throttling, MySQL-backed (replaces the Redis rate_limit_service.py).
-
-Two independent limits: per device-cookie+IP, and per account. An attacker
-has to get past both, and the account limit can't be reset by clearing
-cookies or changing IP.
-"""
 from __future__ import annotations
 
+import ipaddress
+import os
 import uuid
 from datetime import datetime, timedelta
 
@@ -25,17 +21,31 @@ ACCOUNT_LOCKOUT_SECONDS = 15 * 60
 DEVICE_COOKIE_NAME = "device_id"
 DEVICE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
+_TRUSTED_PROXY_CIDRS: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
+for _cidr in os.getenv("TRUSTED_PROXY_CIDRS", "127.0.0.1,::1").split(","):
+    _cidr = _cidr.strip()
+    if _cidr:
+        _TRUSTED_PROXY_CIDRS.append(ipaddress.ip_network(_cidr, strict=False))
+
+
+def _is_trusted_proxy(host: str) -> bool:
+    try:
+        addr = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return any(addr in net for net in _TRUSTED_PROXY_CIDRS)
+
 
 def _client_ip(request: Request) -> str:
-
-
-    real = request.headers.get("x-real-ip")
-    if real:
-        return real.strip()
-    fwd = request.headers.get("x-forwarded-for")
-    if fwd:
-        return fwd.split(",")[0].strip()
-    return request.client.host if request.client else "unknown"
+    peer = request.client.host if request.client else "unknown"
+    if peer != "unknown" and _is_trusted_proxy(peer):
+        real = request.headers.get("x-real-ip")
+        if real:
+            return real.strip()
+        fwd = request.headers.get("x-forwarded-for")
+        if fwd:
+            return fwd.split(",")[0].strip()
+    return peer
 
 
 def get_or_set_device_id(request: Request, response: Response) -> str:
@@ -53,9 +63,7 @@ def get_or_set_device_id(request: Request, response: Response) -> str:
     return device_id
 
 
-
 def _is_locked(key: str) -> int:
-    """Seconds remaining on the lock for this key, or 0."""
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("SELECT locked_until FROM login_attempts WHERE device_ip_key = %s", (key,))
@@ -96,7 +104,6 @@ def _clear(key: str) -> None:
     with get_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("DELETE FROM login_attempts WHERE device_ip_key = %s", (key,))
-
 
 
 def _device_key(device_id: str, ip: str) -> str:

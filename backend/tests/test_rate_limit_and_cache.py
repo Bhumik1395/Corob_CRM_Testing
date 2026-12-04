@@ -23,7 +23,7 @@ def test_rate_limit_is_per_user():
     assert [c.get("/x", headers=jwt(1)).status_code for _ in range(3)] == [200, 200, 429]
     r = c.get("/x", headers=jwt(1))
     assert r.json()["detail"]["error"] == "rate_limited" and int(r.headers["retry-after"]) > 0
-    assert c.get("/x", headers=jwt(2)).status_code == 200  # someone else is unaffected
+    assert c.get("/x", headers=jwt(2)).status_code == 200
 
 
 def test_outcomes_unchanged_and_cached():

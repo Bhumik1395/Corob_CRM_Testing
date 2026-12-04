@@ -54,14 +54,12 @@ def test_require_roles_guard():
     emp = CurrentUser(sub="2", username="emp@corob.com", roles=["corob_employee"])
     cust = CurrentUser(sub="3", username="cust@client.com", roles=["customer"])
 
-    # Staff guard allows admin and corob_employee, forbids customer
     assert asyncio.run(staff_guard(admin)) == admin
     assert asyncio.run(staff_guard(emp)) == emp
     with pytest.raises(HTTPException) as exc:
         asyncio.run(staff_guard(cust))
     assert exc.value.status_code == 403
 
-    # Customer guard allows customer, forbids admin and corob_employee
     assert asyncio.run(customer_guard(cust)) == cust
     with pytest.raises(HTTPException) as exc:
         asyncio.run(customer_guard(admin))
@@ -78,16 +76,13 @@ def test_combined_upload_admin_only_guard():
     emp = CurrentUser(sub="2", username="emp@corob.com", roles=["corob_employee"])
     cust = CurrentUser(sub="3", username="cust@client.com", roles=["customer"])
 
-    # Admin is allowed
     assert asyncio.run(upload_guard(admin)) == admin
 
-    # Employee is forbidden (403)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(upload_guard(emp))
     assert exc.value.status_code == 403
     assert exc.value.detail == {"error": "insufficient_role"}
 
-    # Customer is forbidden (403)
     with pytest.raises(HTTPException) as exc:
         asyncio.run(upload_guard(cust))
     assert exc.value.status_code == 403
@@ -126,17 +121,14 @@ def test_companies_api_role_check():
     cust_jwt = "Bearer " + _issue_token({"id": 3, "email": "cust@client.com", "role": "customer"})
 
     with patch("app.api.companies.list_companies", return_value=["CompanyA", "CompanyB"]):
-        # Admin: 200
         res_admin = client.get("/api/companies", headers={"Authorization": admin_jwt})
         assert res_admin.status_code == 200
         assert res_admin.json() == {"companies": ["CompanyA", "CompanyB"]}
 
-        # Corob employee: 200
         res_emp = client.get("/api/companies", headers={"Authorization": emp_jwt})
         assert res_emp.status_code == 200
         assert res_emp.json() == {"companies": ["CompanyA", "CompanyB"]}
 
-        # Customer: 403
         res_cust = client.get("/api/companies", headers={"Authorization": cust_jwt})
         assert res_cust.status_code == 403
 

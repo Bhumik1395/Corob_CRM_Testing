@@ -1,5 +1,6 @@
 import ReactECharts from "echarts-for-react";
 import { COLORS, TOOLTIP } from "../../lib/palette";
+import { useChartHeight } from "../ui/expandContext";
 
 export function SimpleBarChart({
     data,
@@ -18,6 +19,7 @@ export function SimpleBarChart({
     height?: number;
     showTooltip?: boolean;
 }) {
+    const h = useChartHeight(height);
     const categories = data.map((d) => String(d[xKey]));
     const values = data.map((d) => d[yKey]);
 
@@ -73,7 +75,7 @@ export function SimpleBarChart({
     return (
         <ReactECharts
             option={showTooltip ? option : { ...option, tooltip: { show: false } }}
-            style={{ height }}
+            style={{ height: h }}
         />
     );
 }

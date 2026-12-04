@@ -42,9 +42,9 @@ class TicketRef(BaseModel):
 class RowMark(BaseModel):
     company: str | None = None
     remark_key: str
-    label: str | None = None          # None = clear the override (back to the remark's rule)
+    label: str | None = None
     tickets: list[TicketRef] = []
-    all_rows: bool = False            # True = every row with this remark, across all pages
+    all_rows: bool = False
 
 
 def _check_label(label):
@@ -120,7 +120,7 @@ def review_export(
         n += 1
         for c in ws[n + 1]:
             if isinstance(c.value, str):
-                c.data_type = "s"          # a remark starting with "=" must never become a formula
+                c.data_type = "s"
             c.alignment = top_wrap
         ws.cell(row=n + 1, column=5).number_format = "yyyy-mm-dd"
 

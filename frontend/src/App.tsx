@@ -1,13 +1,14 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Agentation } from "agentation";
+import type { ReactNode } from "react";
 
 import DashboardShell from "./components/layout/DashboardShell";
 import FocusMode from "./pages/FocusMode";
 import EngineerUtilization from "./pages/EngineerUtilization";
 import UploadPage from "./pages/UploadPage";
 
-import { AuthProvider } from "./auth/AuthContext";
+import { AuthProvider, useAuth } from "./auth/AuthContext";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import SessionTimeoutGuard from "./auth/SessionTimeoutGuard";
 import Login from "./pages/Login";
@@ -17,8 +18,15 @@ import PmDashboard from "./pages/customer/PmDashboard";
 import PmUploadPage from "./pages/customer/PmUploadPage";
 import PmPrintPage from "./pages/customer/PmPrintPage";
 import InstallationDashboard from "./pages/InstallationDashboard";
+import PointTable from "./pages/PointTable";
+import MachineOwnership from "./pages/MachineOwnership";
 
 const queryClient = new QueryClient();
+
+function UploadGate({ children }: { children: ReactNode }) {
+    const { features } = useAuth();
+    return features?.excel_upload ? <>{children}</> : <Navigate to="/login" replace />;
+}
 
 export default function App() {
     return (
@@ -44,18 +52,22 @@ export default function App() {
                         <Route path="pm" element={<PmDashboard />} />
                         <Route path="utilization" element={<EngineerUtilization />} />
                         <Route path="installation" element={<InstallationDashboard />} />
+                        <Route path="point-table" element={<PointTable />} />
+                        <Route path="machine-ownership" element={<MachineOwnership />} />
                         <Route
                             path="upload"
                             element={
                                 <ProtectedRoute allowedRoles={["admin"]}>
-                                    <UploadPage />
+                                    <UploadGate>
+                                        <UploadPage />
+                                    </UploadGate>
                                 </ProtectedRoute>
                             }
                         />
                         <Route path="pm/print" element={<PmPrintPage />} />
                     </Route>
 
-                    {/* Customer dashboard — no upload route */}
+                    {/* Customer dashboard — NO upload */}
                     <Route
                         path="/customer"
                         element={
@@ -78,7 +90,14 @@ export default function App() {
                             </ProtectedRoute>
                         }
                     >
-                        <Route index element={<PmUploadPage />} />
+                        <Route
+                            index
+                            element={
+                                <UploadGate>
+                                    <PmUploadPage />
+                                </UploadGate>
+                            }
+                        />
                     </Route>
 
                     <Route path="*" element={<Navigate to="/login" replace />} />

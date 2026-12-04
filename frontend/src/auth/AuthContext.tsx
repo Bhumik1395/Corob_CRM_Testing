@@ -5,6 +5,11 @@ import { useQueryClient } from "@tanstack/react-query";
 const API_BASE = import.meta.env.VITE_API_BASE_URL;
 const TOKEN_STORAGE_KEY = "corob_token";
 
+export interface Features {
+    excel_upload: boolean;
+    data_source: string;
+}
+
 interface AuthContextValue {
     initialized: boolean;
     authenticated: boolean;
@@ -16,6 +21,7 @@ interface AuthContextValue {
     logout: () => void;
     refresh: () => Promise<boolean>;
     authError: string | null;
+    features: Features | null;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -27,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [username, setUsername] = useState<string | null>(null);
     const [roles, setRoles] = useState<string[]>([]);
     const [company, setCompany] = useState<string | null>(null);
+    const [features, setFeatures] = useState<Features | null>(null);
     const [authError, setAuthError] = useState<string | null>(null);
 
     const clearIdentity = useCallback(() => {
@@ -34,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUsername(null);
         setRoles([]);
         setCompany(null);
+        setFeatures(null);
         localStorage.removeItem(TOKEN_STORAGE_KEY);
         queryClient.cancelQueries();
         queryClient.clear();
@@ -54,6 +62,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUsername(data.username);
         setRoles(data.roles);
         setCompany(data.company);
+        setFeatures(data.features ?? null);
         setAuthError(null);
         localStorage.setItem(TOKEN_STORAGE_KEY, accessToken);
         return true;
@@ -119,6 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         refresh,
         authError,
+        features,
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

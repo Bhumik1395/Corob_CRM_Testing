@@ -13,8 +13,6 @@ LOG_PATH = Path(os.getenv(
 
 
 def log_label(event: str, user: str, label: str | None, **fields) -> None:
-    """Append one structured record per action. Never raises: a full disk
-    must not break the review screen."""
     record = {
         "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "event": event,
@@ -25,7 +23,6 @@ def log_label(event: str, user: str, label: str | None, **fields) -> None:
     try:
         LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
         line = json.dumps(record, ensure_ascii=False) + "\n"
-        # O_APPEND keeps lines intact across the 2 uvicorn workers
         fd = os.open(LOG_PATH, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
         try:
             os.write(fd, line.encode("utf-8"))

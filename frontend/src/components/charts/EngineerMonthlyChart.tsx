@@ -2,11 +2,7 @@ import ReactECharts from "echarts-for-react";
 import type { EngineerMonthRow } from "../../api/engineers";
 import { formatMonthShort } from "../../lib/format";
 import { COLORS, TOOLTIP } from "../../lib/palette";
-
-
-
-
-
+import { useChartHeight } from "../ui/expandContext";
 
 export function EngineerMonthlyChart({
     months,
@@ -21,6 +17,7 @@ export function EngineerMonthlyChart({
     workingDays: number;
     height?: number;
 }) {
+    const h = useChartHeight(height);
     const posMax = Math.max(1, ...months.map((m) => m.count)) * 1.25;
     const negMax = Math.max(0, ...months.map((m) => m.negative_count)) * 1.25;
     const rightMin = negMax > 0 ? -(negMax / posMax) * workingDays : 0;
@@ -113,5 +110,5 @@ export function EngineerMonthlyChart({
             },
         ],
     };
-    return <ReactECharts option={option} style={{ height }} />;
+    return <ReactECharts option={option} style={{ height: h }} />;
 }

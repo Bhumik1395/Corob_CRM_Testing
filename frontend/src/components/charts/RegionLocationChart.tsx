@@ -1,5 +1,6 @@
 import ReactECharts from "echarts-for-react";
 import { COLORS, TOOLTIP } from "../../lib/palette";
+import { useChartHeight } from "../ui/expandContext";
 
 export function RegionLocationChart({
     data,
@@ -8,6 +9,7 @@ export function RegionLocationChart({
     data: { region: string; Local: number; Upcountry: number }[];
     height?: number;
 }) {
+    const h = useChartHeight(height);
     const option = {
         grid: { left: 36, right: 8, top: 34, bottom: 26 },
         legend: {
@@ -49,5 +51,5 @@ export function RegionLocationChart({
             },
         ],
     };
-    return <ReactECharts option={option} style={{ height }} />;
+    return <ReactECharts option={option} style={{ height: h }} />;
 }

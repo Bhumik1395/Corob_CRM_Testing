@@ -13,8 +13,6 @@ def _clean_code(eng_code: str) -> str:
     return str(eng_code).strip()
 
 def prepare_installation(df):
-    """Shape the stored Installation frame like the call frames so the same
-    quota logic applies. Only rows linked to an engineer code are usable."""
     if df is None:
         return None
     d = df.copy()
@@ -38,8 +36,6 @@ def _engineer_name(eng_code: str, rows: pd.DataFrame) -> str:
 
 
 def _daily_quota(rows: pd.DataFrame) -> pd.DataFrame:
-    """One source's days: call_day + whether THIS source alone met the quota
-    (2+ local jobs, or 1+ upcountry/remote job, that day)."""
     d = rows.copy()
     d["call_day"] = d["call_date"].dt.normalize()
     d["bucket"] = d["loc_up_rem"].apply(lambda v: "Local" if v == "Local" else "Upcountry")
@@ -57,7 +53,6 @@ def _daily_quota(rows: pd.DataFrame) -> pd.DataFrame:
 
 
 def _visit_split(rows: pd.DataFrame) -> dict:
-    """{year_month: {"local": n, "upcountry": n}} (upcountry includes remote)."""
     if rows.empty:
         return {}
     d = rows.copy()
@@ -74,12 +69,6 @@ def _visit_split(rows: pd.DataFrame) -> dict:
 
 
 def compute_engineer_monthly(df: pd.DataFrame, eng_code: str, source: str) -> dict:
-    """Per-month activity for one engineer.
-
-    Daily quota: 2 local jobs, or 1 upcountry/remote job.
-    - service: count = all calls, negative_count = repeat machines that month
-    - pm:      count = closed PMs (PM Done), negative_count = open PMs (Dispute)
-    """
     base = {"source": source, "engCode": eng_code, "workingDaysPerMonth": WORKING_DAYS_PER_MONTH}
     empty_totals = {"daysQuotaMet": 0, "totalWorkingDays": 0, "utilizationPct": 0.0,
                     "count": 0, "negativeCount": 0}
@@ -154,12 +143,6 @@ def compute_engineer_monthly(df: pd.DataFrame, eng_code: str, source: str) -> di
 
 
 def compute_engineer_combined(service_df, pm_df, eng_code: str, installation_df=None) -> dict:
-    """Utilization across sources. Each source is checked against the quota on its
-    own (2 local or 1 upcountry/remote per day). A day counts as utilized if ANY
-    source met its quota. Sources are NOT pooled together.
-    Also returns, per month, how many local / upcountry visits each source had.
-    Either frame may be None (not uploaded yet). Installation will be added here
-    as one more source."""
     daily_frames = []
     sources = []
     splits = {}
@@ -241,11 +224,6 @@ def compute_engineer_visits(
     page_size: int = 50,
     month: str = "",
 ) -> dict:
-    """The visits behind the numbers, for THIS engineer and (if given) THIS month only.
-    month is "YYYY-MM"; empty means all months.
-    service -> machines this engineer visited more than once in that period, with their calls
-    pm      -> every PM ticket of this engineer in that period, newest first, Done/Dispute
-    """
     code = _clean_code(eng_code)
     d = _engineer_rows(df, code)
     if month:

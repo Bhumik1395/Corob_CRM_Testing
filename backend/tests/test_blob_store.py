@@ -26,7 +26,7 @@ def test_roundtrip_keeps_dtypes():
 
 def test_forged_or_tampered_blob_is_never_unpickled():
     pickle.loads(pickle.dumps(Evil()))
-    assert RAN == [1]; RAN.clear()  # control: this payload does execute
+    assert RAN == [1]; RAN.clear()
     evil = gzip.compress(pickle.dumps(Evil()))
     for blob in (evil, b"\0" * 32 + evil, blob_store.dumps(pd.DataFrame({"a": [1]}))[:-1] + b"x"):
         with pytest.raises(ValueError):

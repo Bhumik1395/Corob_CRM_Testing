@@ -1,6 +1,3 @@
-"""Link installation engineer NAMES to engineer codes using engineer_directory
-(learned from Service / PM uploads). Never guesses: if a name could belong to
-two codes it stays unlinked. A code that comes with the file is always kept."""
 import re
 
 import pandas as pd

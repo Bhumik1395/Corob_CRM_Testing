@@ -7,7 +7,7 @@ from app.core.db import get_connection
 
 log = logging.getLogger(__name__)
 
-_CACHE_TTL = 60  # seconds; with 2 uvicorn workers each one refreshes on its own
+_CACHE_TTL = 60
 _cache: tuple[float, dict[str, str], dict[str, str]] | None = None
 _BLANK = {"", "nan", "none", "nat"}
 
@@ -26,8 +26,6 @@ def _load():
                 if r["supervisor"]:
                     supervisors[r["eng_code"]] = r["supervisor"]
     except Exception:
-        # Missing table or DB hiccup: callers already fall back to the
-        # "Owned By" name in the uploaded file, so don't take the page down.
         log.exception("Could not read engineer_directory")
     _cache = (time.time(), names, supervisors)
     return names, supervisors
@@ -47,8 +45,6 @@ def load_supervisor_mapping() -> dict[str, str]:
 
 
 def learn_from_frame(df: pd.DataFrame) -> int:
-    """Save eng_code -> name (and supervisor) pairs seen in a processed Service
-    or PM frame. Returns the number of engineers written."""
     if "eng_code" not in df.columns or "employee_name" not in df.columns:
         return 0
     cols = [c for c in ("eng_code", "employee_name", "supervisor") if c in df.columns]

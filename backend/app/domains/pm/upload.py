@@ -2,6 +2,7 @@ from fastapi import APIRouter, UploadFile, File, HTTPException, Depends
 import pandas as pd
 from app.core.audit import audit
 from app.core.auth import CurrentUser, require_roles
+from app.core.data_source import require_excel_mode
 from app.core.upload_limits import read_capped
 from app.core.rate_limit import rate_limit
 from app.domains.pm.validation import validate_pm_excel, ValidationError
@@ -13,7 +14,10 @@ router = APIRouter()
 MAX_FILES = 10
 
 
-@router.post("/api/pm/upload", dependencies=[Depends(rate_limit("upload", 10, 600))])
+@router.post(
+    "/api/pm/upload",
+    dependencies=[Depends(rate_limit("upload", 10, 600)), Depends(require_excel_mode)],
+)
 def upload_pm_data(
     files: list[UploadFile] = File(...),
     user: CurrentUser = Depends(require_roles("admin")),

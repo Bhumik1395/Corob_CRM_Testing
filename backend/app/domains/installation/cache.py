@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 
 import pandas as pd
 
+from app.core import config
 from app.core.auth_config import PM_DATA_TTL_SECONDS
 from app.core.db import get_connection
 from app.shared.blob_store import dumps, loads
@@ -12,7 +13,7 @@ from app.shared.engineer_resolver import resolve_engineers
 log = logging.getLogger(__name__)
 
 
-def get_installation_data() -> pd.DataFrame | None:
+def _get_installation_data_blob() -> pd.DataFrame | None:
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute("SELECT payload FROM installation_data WHERE id = 1 AND expires_at > UTC_TIMESTAMP()")
         row = cur.fetchone()
@@ -23,6 +24,13 @@ def get_installation_data() -> pd.DataFrame | None:
             (datetime.utcnow() + timedelta(seconds=PM_DATA_TTL_SECONDS),),
         )
         return loads(row["payload"])
+
+
+def get_installation_data() -> pd.DataFrame | None:
+    if config.DATA_SOURCE == "mysql":
+        from app.data.installation_repo import get_installation_data as repo_get
+        return repo_get(None)
+    return _get_installation_data_blob()
 
 
 def _write(df: pd.DataFrame) -> None:
@@ -36,9 +44,7 @@ def _write(df: pd.DataFrame) -> None:
 
 
 def save_installation_data(df: pd.DataFrame) -> int:
-    """Merge freshly uploaded rows into what is stored (same company + machine
-    number: the new row wins). Returns the stored row count."""
-    existing = get_installation_data()
+    existing = _get_installation_data_blob()
     combined = pd.concat([existing, df], ignore_index=True) if existing is not None else df
     combined = combined.drop_duplicates(subset=["company", "machine_no"], keep="last")
     _write(combined)
@@ -46,9 +52,7 @@ def save_installation_data(df: pd.DataFrame) -> int:
 
 
 def relink_installation_engineers() -> bool:
-    """Re-run engineer matching on stored rows (call after the directory learned
-    new engineers, so upload order does not matter)."""
-    df = get_installation_data()
+    df = _get_installation_data_blob()
     if df is None:
         return False
     _write(resolve_engineers(df))

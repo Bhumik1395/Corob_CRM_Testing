@@ -1,5 +1,6 @@
 import ReactECharts from "echarts-for-react";
 import { COLORS, TOOLTIP } from "../../lib/palette";
+import { useChartHeight } from "../ui/expandContext";
 
 export interface InstallTrendPoint {
     label: string;
@@ -8,6 +9,7 @@ export interface InstallTrendPoint {
 }
 
 export function InstallationTrendChart({ data, height = 250 }: { data: InstallTrendPoint[]; height?: number }) {
+    const h = useChartHeight(height);
     const option = {
         grid: { left: 44, right: 8, top: 16, bottom: 28 },
         tooltip: {
@@ -72,5 +74,5 @@ export function InstallationTrendChart({ data, height = 250 }: { data: InstallTr
             },
         ],
     };
-    return <ReactECharts option={option} style={{ height }} />;
+    return <ReactECharts option={option} style={{ height: h }} />;
 }

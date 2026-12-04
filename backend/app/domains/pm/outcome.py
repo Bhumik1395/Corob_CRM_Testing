@@ -159,7 +159,6 @@ def _remark_mask(df, key):
 
 
 def tickets_for_remark(df, key):
-    """Every (company, ticket_no) whose remark normalises to `key`."""
     if "remarks" not in df.columns or not key:
         return []
     m = df[_remark_mask(df, key)]
@@ -194,7 +193,6 @@ def rows_for_remark(df, learned, key, page=1, page_size=25):
             "pageSize": page_size, "counts": counts}
 
 def export_rows(df, learned, status="all", search=""):
-    """Every ticket row whose remark matches the Review-every-remark filter."""
     if "remarks" not in df.columns:
         return df.iloc[0:0]
     learned = tuple(learned)

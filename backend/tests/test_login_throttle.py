@@ -25,7 +25,7 @@ def test_one_ip_cannot_lock_the_real_user_out(db):
     with pytest.raises(HTTPException) as e:
         rl.enforce_account_not_locked("victim@corob.com", "6.6.6.6")
     assert e.value.status_code == 429
-    rl.enforce_account_not_locked("victim@corob.com", "10.0.0.5")  # the real user, other IP: fine
+    rl.enforce_account_not_locked("victim@corob.com", "10.0.0.5")
 
 
 def test_distributed_guessing_still_locks_the_account(db):

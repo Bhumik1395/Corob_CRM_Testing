@@ -57,9 +57,6 @@ _DUMMY_HASH = bcrypt.hashpw(b"not-a-real-password-just-for-timing", bcrypt.gensa
 
 
 def authenticate(email: str, password: str) -> str:
-    """Verifies email/password against MySQL, returns a signed JWT. Raises
-    HTTPException(401) on bad credentials, mirroring the old Supabase-backed
-    login() behaviour so app/api/login.py barely has to change."""
     email = email.strip().lower()
     with get_connection() as conn:
         with conn.cursor() as cur:
@@ -120,7 +117,6 @@ def require_roles(*allowed: str):
 
 
 def create_user(email: str, password: str, role: str, company_id: int | None = None) -> int:
-    """Admin helper for onboarding accounts (call from a one-off script/shell, not exposed as an API route)."""
     password_hash = bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("utf-8")
     with get_connection() as conn:
         with conn.cursor() as cur:

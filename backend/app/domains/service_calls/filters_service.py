@@ -12,7 +12,7 @@ def compute_filter_options(df: pd.DataFrame) -> dict:
     has_blank = False
     if "service_type" in df.columns:
         st = df["service_type"].fillna("").astype(str).str.strip()
-        st = st[st != "Gdata"]  # Gdata rows are always excluded from the dashboard
+        st = st[st != "Gdata"]
         service_types = sorted(v for v in st.unique().tolist() if v)
         has_blank = bool((st == "").any())
 

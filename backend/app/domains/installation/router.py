@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from app.core.audit import audit
 from app.core.auth import CurrentUser, require_roles
+from app.core.data_source import require_excel_mode
 from app.domains.installation.analytics import (
     compute_installation_dashboard,
     compute_installation_filter_options,
@@ -16,7 +17,7 @@ def _frame_or_404():
     if df is None:
         raise HTTPException(404, {
             "error": "no_data",
-            "message": "No installation data uploaded yet.",
+            "message": "No installation data found.",
         })
     return df
 
@@ -52,6 +53,7 @@ def installation_filters(user: CurrentUser = Depends(employee_only)):
 
 @router.delete("/api/installation/data")
 def installation_delete(user: CurrentUser = Depends(employee_only)):
+    require_excel_mode()
     deleted = delete_installation_data()
     audit(user.username, "installation_delete")
-    return {"deleted": deleted} 
+    return {"deleted": deleted}

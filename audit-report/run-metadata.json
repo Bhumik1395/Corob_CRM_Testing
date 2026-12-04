@@ -1,0 +1,18 @@
+{
+  "run_id": "corob-crm-sec-audit-001",
+  "repo": "Corob_CRM",
+  "target": "C:/Users/Bhumik/OneDrive/Desktop/Corob-crm_PersonalServer/Dad-main/Dad-main/Corob_CRM",
+  "source_ref": "4d774b675839ee5bccdf33117787a7f3892e7965 (dirty: local configuration changes)",
+  "profile": "comprehensive",
+  "scope_paths": ["backend/app", "frontend/src"],
+  "budget": null,
+  "execution_policy": "sandboxed-source-and-local-only",
+  "selected_companion_files": [
+    "WEB-PROTOCOL-AND-AUTH.md",
+    "DATA-ISOLATION-AND-LIFECYCLE.md",
+    "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",
+    "CLIENT-SIDE.md"
+  ],
+  "run_status": "completed"
+}
+

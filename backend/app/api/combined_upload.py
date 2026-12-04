@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, File, HTTPException, Request, Response, 
 from app.core.audit import audit
 from app.core.auth import CurrentUser, require_roles
 from app.core.config import SESSION_TTL_SECONDS
+from app.core.data_source import require_excel_mode
 from app.core.upload_limits import read_capped
 from app.core.rate_limit import rate_limit
 from app.domains.installation.cache import relink_installation_engineers, save_installation_data
@@ -44,7 +45,10 @@ def _sheet_names(file_bytes: bytes) -> set[str]:
         workbook.close()
 
 
-@router.post("/api/upload/combined", dependencies=[Depends(rate_limit("upload", 10, 600))])
+@router.post(
+    "/api/upload/combined",
+    dependencies=[Depends(rate_limit("upload", 10, 600)), Depends(require_excel_mode)],
+)
 def upload_combined(
     request: Request,
     response: Response,
@@ -106,7 +110,6 @@ def upload_combined(
             pm_frames.append(df)
             pm_file_results.append({"filename": f.filename, "row_count": len(df)})
 
-        # Installation files are recognised by their column headers, not the sheet name.
         elif (found := find_installation_sheet(contents)) is not None:
             try:
                 raw = load_installation_excel(contents, f.filename, found)
@@ -135,8 +138,6 @@ def upload_combined(
             ),
         })
 
-    # Every file validated: only now teach the engineer directory, so a
-    # rejected upload never writes anything.
     for frame in service_frames + pm_frames:
         learn_from_frame(frame)
 

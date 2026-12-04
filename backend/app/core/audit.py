@@ -6,7 +6,6 @@ log = logging.getLogger(__name__)
 
 
 def audit(actor: str, action: str, detail: str = "") -> None:
-    """Never raises: a broken audit table must not take logins and uploads down with it."""
     try:
         with get_connection() as conn, conn.cursor() as cur:
             cur.execute(

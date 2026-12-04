@@ -1,0 +1,39 @@
+[
+  {
+    "coverage_id": "api%2Fauth%2Flogin::authentication_boundary::backend%2Fapp%2Fapi::WEB-PROTOCOL-AND-AUTH.md%23Authentication",
+    "surface": "/api/auth/login",
+    "boundary": "authentication_boundary",
+    "subsystem": "backend/app/api",
+    "attack_class": "WEB-PROTOCOL-AND-AUTH.md#Authentication",
+    "status": "completed",
+    "findings": []
+  },
+  {
+    "coverage_id": "api%2Fupload%2Fcombined::authorization_upload_guard::backend%2Fapp%2Fapi::DATA-ISOLATION-AND-LIFECYCLE.md%23TenantIsolation",
+    "surface": "/api/upload/combined",
+    "boundary": "authorization_upload_guard",
+    "subsystem": "backend/app/api",
+    "attack_class": "DATA-ISOLATION-AND-LIFECYCLE.md#TenantIsolation",
+    "status": "completed",
+    "findings": []
+  },
+  {
+    "coverage_id": "api%2Fpm%2Fprint%2Fpdf::ssrf_and_resource_limits::backend%2Fapp%2Fdomains%2Fpm::RESOURCE-EXHAUSTION-AND-AVAILABILITY.md%23ResourceExhaustion",
+    "surface": "/api/pm/print/pdf",
+    "boundary": "ssrf_and_resource_limits",
+    "subsystem": "backend/app/domains/pm",
+    "attack_class": "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#ResourceExhaustion",
+    "status": "completed",
+    "findings": []
+  },
+  {
+    "coverage_id": "frontend%2Fsrc%2Fauth::role_gating_and_storage::frontend%2Fsrc%2Fauth::CLIENT-SIDE.md%23ClientAuthorization",
+    "surface": "frontend/src/auth",
+    "boundary": "role_gating_and_storage",
+    "subsystem": "frontend/src/auth",
+    "attack_class": "CLIENT-SIDE.md#ClientAuthorization",
+    "status": "completed",
+    "findings": []
+  }
+]
+

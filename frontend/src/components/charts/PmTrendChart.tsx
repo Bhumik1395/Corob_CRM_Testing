@@ -1,5 +1,6 @@
 import ReactECharts from "echarts-for-react";
 import { COLORS, TOOLTIP } from "../../lib/palette";
+import { useChartHeight } from "../ui/expandContext";
 
 export interface TrendPoint {
     label: string;
@@ -8,6 +9,7 @@ export interface TrendPoint {
 }
 
 export function PmTrendChart({ data, height = 250 }: { data: TrendPoint[]; height?: number }) {
+    const h = useChartHeight(height);
     const option = {
         grid: { left: 44, right: 8, top: 16, bottom: 28 },
         tooltip: {
@@ -29,7 +31,6 @@ export function PmTrendChart({ data, height = 250 }: { data: TrendPoint[]; heigh
         xAxis: {
             type: "category",
             data: data.map((d) => d.label),
-
             axisLine: { onZero: false, show: false },
             axisTick: { show: false },
             axisLabel: { color: COLORS.muted, fontSize: 11, margin: 10, rotate: data.length > 10 ? 45 : 0 },
@@ -39,7 +40,6 @@ export function PmTrendChart({ data, height = 250 }: { data: TrendPoint[]; heigh
             axisLabel: { color: COLORS.muted, fontSize: 11, formatter: (v: number) => Math.abs(v).toLocaleString() },
             splitLine: { lineStyle: { color: COLORS.grid, type: "dashed" } },
         },
-
         barGap: "-100%",
         series: [
             {
@@ -74,5 +74,5 @@ export function PmTrendChart({ data, height = 250 }: { data: TrendPoint[]; heigh
             },
         ],
     };
-    return <ReactECharts option={option} style={{ height }} />;
+    return <ReactECharts option={option} style={{ height: h }} />;
 }

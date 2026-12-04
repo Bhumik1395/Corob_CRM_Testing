@@ -2,13 +2,10 @@ import ReactECharts from "echarts-for-react";
 import type { MonthlyTrendRow } from "../../api/serviceCalls";
 import { formatMonthShort } from "../../lib/format";
 import { COLORS, TOOLTIP } from "../../lib/palette";
-
-
-
-
-
+import { useChartHeight } from "../ui/expandContext";
 
 export function MonthlyTrendChart({ data, height = 230 }: { data: MonthlyTrendRow[]; height?: number }) {
+    const h = useChartHeight(height);
     const months = data.map((d) => formatMonthShort(d.year_month));
 
     const option = {
@@ -32,7 +29,6 @@ export function MonthlyTrendChart({ data, height = 230 }: { data: MonthlyTrendRo
         xAxis: {
             type: "category",
             data: months,
-
             axisLine: { onZero: false, show: false },
             axisTick: { show: false },
             axisLabel: { color: COLORS.muted, fontSize: 11, margin: 10 },
@@ -42,7 +38,6 @@ export function MonthlyTrendChart({ data, height = 230 }: { data: MonthlyTrendRo
             axisLabel: { color: COLORS.muted, fontSize: 11, formatter: (v: number) => Math.abs(v).toLocaleString() },
             splitLine: { lineStyle: { color: COLORS.grid, type: "dashed" } },
         },
-
         barGap: "-100%",
         series: [
             {
@@ -78,5 +73,5 @@ export function MonthlyTrendChart({ data, height = 230 }: { data: MonthlyTrendRo
         ],
     };
 
-    return <ReactECharts option={option} style={{ height }} />;
+    return <ReactECharts option={option} style={{ height: h }} />;
 }

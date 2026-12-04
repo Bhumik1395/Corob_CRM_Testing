@@ -66,20 +66,19 @@ const employeeNavItems = [
     { to: "/dashboard/pm/print", label: "Print Docs" },
 ];
 
-const adminNavItems = [
-    ...employeeNavItems,
-    { to: "/dashboard/upload", label: "Upload Data" },
-];
+const adminUploadItem = { to: "/dashboard/upload", label: "Upload Data" };
 
-function getNavForUser(roles) {
+function getNavForUser(roles, features = { excel_upload: true }) {
     const isAdmin = roles.includes("admin");
     const roleLabel = isAdmin ? "Admin" : roles.includes("corob_employee") ? "Corob Employee" : "";
-    const navItems = isAdmin ? adminNavItems : employeeNavItems;
+    const navItems = (isAdmin && features?.excel_upload)
+        ? [...employeeNavItems, adminUploadItem]
+        : employeeNavItems;
     return { roleLabel, navItems };
 }
 
-test("DashboardShell nav: admin gets Upload Data and Admin label", () => {
-    const { roleLabel, navItems } = getNavForUser(["admin"]);
+test("DashboardShell nav: admin gets Upload Data when excel_upload feature is true", () => {
+    const { roleLabel, navItems } = getNavForUser(["admin"], { excel_upload: true });
     assert.equal(roleLabel, "Admin");
     const paths = navItems.map((n) => n.to);
     assert.ok(paths.includes("/dashboard/upload"), "Admin nav must include upload");
@@ -91,8 +90,16 @@ test("DashboardShell nav: admin gets Upload Data and Admin label", () => {
     assert.equal(paths.length, 6);
 });
 
+test("DashboardShell nav: admin does NOT get Upload Data when excel_upload feature is false (MySQL mode)", () => {
+    const { roleLabel, navItems } = getNavForUser(["admin"], { excel_upload: false });
+    assert.equal(roleLabel, "Admin");
+    const paths = navItems.map((n) => n.to);
+    assert.equal(paths.includes("/dashboard/upload"), false, "Admin nav must NOT include upload when excel_upload is false");
+    assert.equal(paths.length, 5);
+});
+
 test("DashboardShell nav: employee does NOT get Upload Data", () => {
-    const { roleLabel, navItems } = getNavForUser(["corob_employee"]);
+    const { roleLabel, navItems } = getNavForUser(["corob_employee"], { excel_upload: true });
     assert.equal(roleLabel, "Corob Employee");
     const paths = navItems.map((n) => n.to);
     assert.equal(paths.includes("/dashboard/upload"), false, "Employee nav must NOT include upload");
@@ -109,4 +116,3 @@ test("Staff role check: admin and corob_employee can view all companies", () => 
     assert.equal(isStaffUser(["corob_employee"]), true);
     assert.equal(isStaffUser(["customer"]), false);
 });
-

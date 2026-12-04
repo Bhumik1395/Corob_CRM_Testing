@@ -67,4 +67,4 @@ def test_audit_writes_and_never_raises():
         args = cur.execute.call_args[0][1]
         assert len(args[0]) == 255 and args[1:] == ("login_ok", "1.2.3.4")
     with patch.object(audit_mod, "get_connection", side_effect=RuntimeError("db down")):
-        audit_mod.audit("a", "b")  # must not raise
+        audit_mod.audit("a", "b")

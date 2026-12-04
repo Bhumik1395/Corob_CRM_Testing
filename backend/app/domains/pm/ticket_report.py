@@ -31,7 +31,6 @@ _EMPTY = {"", "nan", "none", "nat"}
 
 
 def _v(row: pd.Series, *keys: str) -> str:
-    """First non-empty value among the given column names."""
     for k in keys:
         if k not in row.index:
             continue
@@ -51,7 +50,6 @@ def _dt(val) -> str:
 
 
 def _pairs(items: list[tuple[str, str]], always: set[str] = frozenset()) -> list[dict]:
-    """Drop rows with no value, except labels in `always` (shown as a dash)."""
     out = []
     for label, value in items:
         if value:

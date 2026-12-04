@@ -1,5 +1,6 @@
 import os
 os.environ.setdefault("JWT_SECRET", "test-secret-test-secret-test-secret")
+os.environ.setdefault("DATA_SOURCE", "excel")
 
 from unittest.mock import MagicMock, patch
 

@@ -16,8 +16,6 @@ _BLANK_TEXT = {"nan": "", "None": "", "NaT": ""}
 
 
 def _prepare(df: pd.DataFrame) -> pd.DataFrame:
-    """Make every text column a clean string ("" = blank) so the filters,
-    .str.contains search and JSON output can't trip over NaN or numbers."""
     d = df.copy()
     for c in TEXT_COLS:
         if c not in d.columns:
@@ -26,7 +24,6 @@ def _prepare(df: pd.DataFrame) -> pd.DataFrame:
             d[c] = d[c].fillna("").astype(str).str.strip().replace(_BLANK_TEXT)
     for c in ("eng_name", "supervisor"):
         d.loc[d[c] == "", c] = UNASSIGNED
-    # Remote counts as Upcountry everywhere on the Installation page.
     d.loc[d["loc_up_rem"] == "Remote", "loc_up_rem"] = "Upcountry"
     d["install_date"] = pd.to_datetime(d["install_date"], errors="coerce")
     return d
@@ -113,7 +110,6 @@ def compute_installation_dashboard(
         "upcountryPct": round(d["is_upcountry"].mean() * 100, 1),
     }
 
-    # Month-on-month trend, split into local / upcountry (Remote already folded into Upcountry).
     monthly = (
         d.dropna(subset=["year_month"])
         .groupby("year_month")
