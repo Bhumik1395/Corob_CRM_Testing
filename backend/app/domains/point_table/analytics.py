@@ -63,7 +63,7 @@ def compute_point_table(service: pd.DataFrame, pm: pd.DataFrame, open_installati
 
     calls = s[(s["st"] == "service") & (s["vv"] == "physical")]
     thd = s[s["st"] != "gdata"]
-    n = lambda df: df.groupby("eng_code").size()  # noqa: E731
+    n = lambda df: df.groupby("eng_code").size()
     per_machine = calls.groupby(["eng_code", "machine_no"]).size()
     repeated = per_machine[per_machine > 1].groupby("eng_code").sum()
     base = calls if short_staff_scope == "calls" else thd

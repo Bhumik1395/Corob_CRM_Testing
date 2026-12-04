@@ -114,7 +114,6 @@ export function getInstallationFilters(token: string) {
     return get<InstallationFilterOptions>("/api/installation/filters", new URLSearchParams(), token);
 }
 
-/** The `installation` block of the /api/upload/combined response. */
 export interface InstallationUploadResult {
     files: { filename: string; row_count: number }[];
     row_count: number;

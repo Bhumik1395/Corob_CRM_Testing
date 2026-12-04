@@ -11,7 +11,7 @@ async function handle<T>(res: Response): Promise<T> {
     try {
         const j = await res.json();
         if (j?.detail) msg = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
-    } catch { /* keep default */ }
+    } catch {  }
     throw new Error(msg);
 }
 

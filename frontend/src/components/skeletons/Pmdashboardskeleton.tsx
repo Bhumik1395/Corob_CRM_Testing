@@ -1,6 +1,5 @@
 import { SkeletonCard, SkeletonPanel } from "../Skeleton";
 
-
 export function PmDashboardSkeleton() {
     return (
         <div className="flex flex-col gap-4">

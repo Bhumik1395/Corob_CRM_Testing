@@ -18,7 +18,7 @@ export function EngineerVisits({
 }: {
     engCode: string;
     engName?: string;
-    month: string; // "YYYY-MM", taken from the panel's month dropdown
+    month: string;
 }) {
     const { token } = useAuth();
     const [source, setSource] = useState<EngineerSource>("service");

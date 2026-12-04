@@ -24,7 +24,6 @@ export function Card({
     const [placeholderH, setPlaceholderH] = useState(0);
     const ref = useRef<HTMLElement>(null);
 
-    // Only titled cards get the button (skips plain error/empty cards)
     const canExpand = expandable && !!title;
 
     const open = () => {
@@ -43,7 +42,6 @@ export function Card({
         <>
             {expanded && (
                 <>
-                    {/* keeps the grid layout from collapsing while the card is popped out */}
                     <div className={className} style={{ height: placeholderH }} aria-hidden />
                     <div className="fixed inset-0 z-40 bg-black/50" onClick={() => setExpanded(false)} />
                 </>

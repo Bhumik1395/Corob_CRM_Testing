@@ -97,11 +97,10 @@ def import_dealer_file(db: Session, data: bytes | str, actor: str, replace: bool
     return import_dealer_frame(db, df, actor, replace)
 
 
-# ---------------------------------------------------------------- queries
 def known_engineers(db: Session) -> dict[str, str]:
     """Every engineer seen as an owner, past owner, or conflict candidate (code -> name)."""
     out: dict[str, str] = {}
-    for model in (OwnershipConflict, MachineOwnerHistory, MachineOwner):   # current owners win on name
+    for model in (OwnershipConflict, MachineOwnerHistory, MachineOwner):
         for c, n in db.execute(select(model.eng_code, func.max(model.eng_name)).group_by(model.eng_code)):
             if n or c not in out:
                 out[c] = n or ""

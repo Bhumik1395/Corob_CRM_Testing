@@ -14,9 +14,6 @@ from app.domains.machine_ownership.models import MachineOwnerHistory
 
 from .models import OpenInstallationRow, PointManual
 
-# Service-call and PM data live in the SOURCE database (corob_source), not corob_service.
-# Map: name this module uses  ->  real column name in the source table.
-# !! Fill the right-hand sides from `DESCRIBE table_service_calls;` / `DESCRIBE table_pm;` !!
 SERVICE_TABLE = "table_service_calls"
 SERVICE_MAP = {
     "eng_code": "eng_code", "eng_name": "eng_name", "state": "state", "call_date": "call_date",
@@ -90,7 +87,6 @@ def get_filters(db: Session) -> dict:
     return {"states": states, "latest": {"year": latest.year, "month": latest.month}}
 
 
-# ---- everything below reads the app database (corob_service) and is unchanged ----
 
 def get_owner_frame(db: Session) -> pd.DataFrame:
     rows = db.execute(select(MachineOwnerHistory.machine_no, MachineOwnerHistory.eng_code,

@@ -7,7 +7,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import sessionmaker
 
-from app.core import config  # noqa: F401  (makes sure .env is loaded into os.environ)
+from app.core import config
 from app.core.auth import require_roles
 
 log = logging.getLogger("audit")
@@ -56,7 +56,6 @@ def get_db():
         db.close()
 
 
-# Used as Depends(require_employee): same roles as /api/companies.
 require_employee = require_roles("corob_employee", "admin")
 
 

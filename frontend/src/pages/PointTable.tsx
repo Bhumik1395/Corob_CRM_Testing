@@ -54,7 +54,7 @@ export default function PointTable() {
         const r = [...(data?.rows ?? [])];
         const s = sort;
         if (s) r.sort((a, b) => {
-            const x: any = a[s.key] ?? -1, y: any = b[s.key] ?? -1;   // install_open can be null
+            const x: any = a[s.key] ?? -1, y: any = b[s.key] ?? -1;
             return (x > y ? 1 : x < y ? -1 : 0) * s.dir;
         });
         return r;

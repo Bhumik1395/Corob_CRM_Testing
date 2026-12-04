@@ -38,7 +38,6 @@ export default function App() {
                     <Route path="/login" element={<Login />} />
                     <Route path="/unauthorized" element={<Unauthorized />} />
 
-                    {/* Dashboard for Employee & Admin */}
                     <Route
                         path="/dashboard"
                         element={
@@ -67,7 +66,6 @@ export default function App() {
                         <Route path="pm/print" element={<PmPrintPage />} />
                     </Route>
 
-                    {/* Customer dashboard — NO upload */}
                     <Route
                         path="/customer"
                         element={
@@ -81,7 +79,6 @@ export default function App() {
                         <Route path="pm/print" element={<PmPrintPage />} />
                     </Route>
 
-                    {/* Admin PM upload */}
                     <Route
                         path="/admin/upload"
                         element={

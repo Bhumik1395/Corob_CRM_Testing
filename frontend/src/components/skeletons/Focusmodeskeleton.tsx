@@ -1,6 +1,5 @@
 import { SkeletonCard, SkeletonPanel } from "../Skeleton";
 
-
 export function FocusModeSkeleton() {
     return (
         <div className="flex flex-col gap-4">

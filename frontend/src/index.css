@@ -35,7 +35,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Expanded card: scroll boxes fill the remaining height and scroll both ways */
 .expanded-body>* {
   flex-shrink: 0;
 }
@@ -46,7 +45,6 @@ body {
   min-height: 0;
 }
 
-/* wrappers like RepeatMachinesTable (table box + pagination inside one div) */
 .expanded-body>.flex-col {
   flex: 1 1 0;
   min-height: 0;

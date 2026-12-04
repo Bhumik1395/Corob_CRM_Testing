@@ -5,16 +5,7 @@ import { useAuth } from "../auth/AuthContext";
 import { AuthInitSkeleton } from "../components/skeletons/Authinitskeleton";
 import corobLogo from "../assets/corob-logo.png";
 
-
-
-
-
-
 const LOGIN_IMAGE: string | null = null;
-
-
-
-
 
 const WAVE =
     "M0.26,0 C0.15,0.14 0.34,0.24 0.23,0.38 C0.13,0.51 0.27,0.60 0.18,0.74 C0.12,0.84 0.20,0.93 0.15,1 L1,1 L1,0 Z";
@@ -58,7 +49,6 @@ export default function Login() {
 
             <div aria-hidden className="pointer-events-none absolute -left-24 top-8 h-80 w-80 rounded-full bg-green/20 blur-3xl" />
             <div aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-96 w-96 rounded-full bg-forest/15 blur-3xl" />
-
 
             <svg width="0" height="0" className="absolute" aria-hidden focusable="false">
                 <defs>
@@ -140,12 +130,10 @@ export default function Login() {
                     </form>
                 </div>
 
-
                 <aside className="hidden flex-col lg:flex">
                     <div className="flex h-28 shrink-0 items-center justify-center">
                         <img src={corobLogo} alt="Corob" className="h-10 w-auto" />
                     </div>
-
 
                     <div
                         className="relative min-h-[360px] flex-1"

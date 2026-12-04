@@ -181,7 +181,6 @@ export function uploadCombined(
     });
 }
 
-// Same localStorage key AuthContext writes; export it from there if it ever moves.
 const authHeaders = (): HeadersInit => ({
     Authorization: `Bearer ${localStorage.getItem("corob_token") ?? ""}`,
 });

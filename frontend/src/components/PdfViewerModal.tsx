@@ -8,7 +8,7 @@ export function PdfViewerModal({
 }: {
     url: string;
     title: string;
-    /** File name used by the Download button, e.g. "akzopm_ma_aug_031.pdf". */
+
     filename?: string;
     onClose: () => void;
 }) {

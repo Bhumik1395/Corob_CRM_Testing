@@ -67,8 +67,8 @@ export function EngineerPanel({
     month: monthFilter = "",
 }: {
     engineer: SelectedEngineer | null;
-    year?: string;   // "" = all years
-    month?: string;  // "" = all months
+    year?: string;
+    month?: string;
 }) {
     const { token } = useAuth();
     const [source, setSource] = useState<EngineerSource>("service");
@@ -88,7 +88,6 @@ export function EngineerPanel({
         retry: false,
     });
 
-    // Combined quota days / utilization / local-upcountry visits: independent of the switch.
     const { data: combined, isLoading: combinedLoading } = useQuery({
         queryKey: ["engineerUtilization", engineer?.eng_code],
         queryFn: () => getEngineerUtilization(token!, engineer!.eng_code),
@@ -113,18 +112,15 @@ export function EngineerPanel({
     const sourceMonths = (data?.months ?? []).filter((m) => inPeriod(m.year_month));
     const sourceByMonth = new Map(sourceMonths.map((m) => [m.year_month, m]));
 
-    // Every month with activity in any source.
     const monthKeys = Array.from(
         new Set([...combinedMonths.map((m) => m.year_month), ...sourceMonths.map((m) => m.year_month)])
     ).sort();
     const years = Array.from(new Set(monthKeys.map((k) => k.slice(0, 4))));
 
-    // Year: the chosen one, otherwise the year of the selected source's latest month.
     const latestKey = monthKeys[monthKeys.length - 1] ?? "";
     const sourceLatest = sourceMonths.length ? sourceMonths[sourceMonths.length - 1].year_month : latestKey;
     const activeYear = years.includes(yearSel) ? yearSel : sourceLatest.slice(0, 4);
 
-    // Month: limited to the active year; defaults to the latest month the selected source has.
     const yearKeys = monthKeys.filter((k) => k.startsWith(activeYear));
     const sourceInYear = sourceMonths.filter((m) => m.year_month.startsWith(activeYear));
     const defaultKey = sourceInYear.length
@@ -135,7 +131,6 @@ export function EngineerPanel({
     const cur = currentKey ? sourceByMonth.get(currentKey) : undefined;
     const curCombined = currentKey ? combinedByMonth.get(currentKey) : undefined;
 
-    // Chart: bars from the selected source (selected year), quota line from the combined days.
     const chartMonths = sourceInYear.map((m) => {
         const c = combinedByMonth.get(m.year_month);
         return c ? { ...m, days_quota_met: c.days_quota_met, utilization_pct: c.utilization_pct } : m;
@@ -145,7 +140,6 @@ export function EngineerPanel({
 
     return (
         <div className="flex flex-col gap-4 p-5">
-            {/* Identity */}
             <div className="min-w-0">
                 <p className="truncate text-lg font-semibold">{engineer.employee_name}</p>
                 <p className="text-xs text-muted">
@@ -163,7 +157,6 @@ export function EngineerPanel({
 
             {!loading && currentKey && (
                 <>
-                    {/* 1. Month name + year and month filters */}
                     <div className="flex items-center justify-between gap-3">
                         <p className="text-sm font-medium">{formatMonthFull(currentKey)}</p>
                         <div className="flex items-center gap-2">
@@ -193,7 +186,6 @@ export function EngineerPanel({
                         </div>
                     </div>
 
-                    {/* 2. Days quota met + utilization (combined across all sources) */}
                     <div className="grid grid-cols-2 gap-3">
                         <KpiCard
                             label="Days quota met (combined)"
@@ -209,7 +201,6 @@ export function EngineerPanel({
                 </>
             )}
 
-            {/* 3. Work type filter: below the combined cards, above the Service / Repeat cards */}
             {!loading && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <p className="text-sm font-medium">Work type</p>
@@ -228,7 +219,6 @@ export function EngineerPanel({
 
             {!loading && currentKey && (
                 <>
-                    {/* 4. Service / repeat calls (follow the work type) */}
                     <div className={`grid gap-3 ${activeSource === "installation" ? "grid-cols-1" : "grid-cols-2"}`}>
                         <KpiCard label={copy.countLabel} value={(cur?.count ?? 0).toLocaleString()} />
                         {activeSource !== "installation" && (
@@ -236,7 +226,6 @@ export function EngineerPanel({
                         )}
                     </div>
 
-                    {/* 5. Local vs upcountry visits by type */}
                     <div>
                         <p className="mb-2 text-sm font-medium">Visits by type</p>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -248,7 +237,6 @@ export function EngineerPanel({
                 </>
             )}
 
-            {/* 6. Month-by-month graph (follows the work type and the selected year) */}
             <div>
                 <p className="mb-2 text-sm font-medium">Month by month</p>
 
@@ -288,7 +276,6 @@ export function EngineerPanel({
                 )}
             </div>
 
-            {/* 7. Table with its own Service / PM / Installation filter, following the selected month */}
             <EngineerVisits
                 key={engineer.eng_code}
                 engCode={engineer.eng_code}

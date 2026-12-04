@@ -10,7 +10,7 @@ def norm_code(v) -> str:
     if v is None:
         return ""
     if isinstance(v, float):
-        if v != v:  # NaN
+        if v != v:
             return ""
         if v.is_integer():
             v = int(v)
